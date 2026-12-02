@@ -1,0 +1,107 @@
+diff --git a/cli.go b/cli.go
+index 637a1fb..5040661 100644
+--- a/cli.go
++++ b/cli.go
+@@ -2,6 +2,7 @@ package main
+ 
+ import (
+ 	"context"
++	"crypto/subtle"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -202,8 +203,9 @@ Credentials: WEBUNTIS_SERVER, WEBUNTIS_SCHOOL, WEBUNTIS_USERNAME, WEBUNTIS_SECRE
+ 		Use:   "mcp",
+ 		Short: "MCP server for AI assistants (stdio or HTTP)",
+ 		Long: `MCP server for AI assistants. Defaults to stdio; with --http it serves
+-Streamable HTTP. HTTP mode has no authentication of its own: bind it to a
+-private interface only, e.g. the Tailscale IP.`,
++Streamable HTTP. HTTP mode only answers requests carrying
++"Authorization: Bearer $WEBUNTIS_MCP_TOKEN"; still bind it to a private
++interface only, e.g. 127.0.0.1 behind a login proxy.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, _ []string) error {
+ 			err := ready()
+@@ -215,9 +217,14 @@ private interface only, e.g. the Tailscale IP.`,
+ 				return srv.Run(cmd.Context(), &mcp.StdioTransport{})
+ 			}
+ 
++			token := os.Getenv(tokenEnv)
++			if token == "" {
++				return fmt.Errorf("--http needs %s: the bearer token clients such as a login proxy must send", tokenEnv)
++			}
++
+ 			slog.InfoContext(cmd.Context(), "serving MCP over HTTP", "addr", addr)
+ 
+-			return http.ListenAndServe(addr, httpHandler(srv))
++			return http.ListenAndServe(addr, httpHandler(srv, token))
+ 		},
+ 	}
+ 	mcpCmd.Flags().StringVar(&addr, "http", "", "address for Streamable HTTP, e.g. 100.64.0.1:8080")
+@@ -233,8 +240,23 @@ private interface only, e.g. the Tailscale IP.`,
+ 	return 0
+ }
+ 
+-func httpHandler(srv *mcp.Server) http.Handler {
+-	return mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, nil)
++// tokenEnv names the bearer token every HTTP request must carry, so other
++// programs on the same machine can't use the server.
++const tokenEnv = "WEBUNTIS_MCP_TOKEN"
++
++func httpHandler(srv *mcp.Server, token string) http.Handler {
++	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, nil)
++	want := []byte("Bearer " + token)
++
++	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		if token == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), want) != 1 {
++			http.Error(w, "unauthorized", http.StatusUnauthorized)
++
++			return
++		}
++
++		h.ServeHTTP(w, r)
++	})
+ }
+ 
+ // callTool turns a tool error result into a Go error.
+diff --git a/main_test.go b/main_test.go
+index c785be1..a0cfcec 100644
+--- a/main_test.go
++++ b/main_test.go
+@@ -92,3 +92,36 @@ func TestClassTimetable(t *testing.T) {
+ 		t.Fatalf("exit %d, stderr %q", code, errOut)
+ 	}
+ }
++
++func TestHTTPToken(t *testing.T) {
++	init := `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}`
++	post := func(h http.Handler, auth string) int {
++		req := httptest.NewRequest(http.MethodPost, "http://127.0.0.1:8082/mcp", strings.NewReader(init))
++		req.Header.Set("Content-Type", "application/json")
++		req.Header.Set("Accept", "application/json, text/event-stream")
++
++		if auth != "" {
++			req.Header.Set("Authorization", auth)
++		}
++
++		w := httptest.NewRecorder()
++		h.ServeHTTP(w, req)
++
++		return w.Code
++	}
++	h := httpHandler(newServer(fakeUntis(t)), "s3cret")
++
++	for _, auth := range []string{"", "Bearer wrong", "s3cret", "Bearer s3cret "} {
++		if code := post(h, auth); code != http.StatusUnauthorized {
++			t.Errorf("auth %q: status %d, want 401", auth, code)
++		}
++	}
++
++	if code := post(h, "Bearer s3cret"); code != http.StatusOK {
++		t.Errorf("right token: status %d, want 200", code)
++	}
++
++	if code := post(httpHandler(newServer(fakeUntis(t)), ""), ""); code != http.StatusUnauthorized {
++		t.Errorf("empty token must lock everyone out, got %d", code)
++	}
++}

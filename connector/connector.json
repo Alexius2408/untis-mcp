@@ -1,0 +1,31 @@
+{
+  "id": "untis",
+  "name": "Untis MCP",
+  "short": "UN",
+  "order": 20,
+  "description": "Claude reads your WebUntis timetable, changes, exams, homework and messages.",
+  "services": [
+    { "name": "untis-mcp@SFX@", "label": "Untis MCP server" },
+    { "name": "untis-mcp-gate@SFX@", "label": "Login gate" },
+    { "name": "untis-mcp-funnel@SFX@", "label": "Tailscale Funnel" }
+  ],
+  "settings": [
+    {
+      "title": "WebUntis login",
+      "file": "~/.config/untis-mcp/env",
+      "restart": ["untis-mcp@SFX@"],
+      "fields": [
+        { "key": "WEBUNTIS_SERVER", "label": "Server", "type": "string", "required": true, "placeholder": "myschool.webuntis.com" },
+        { "key": "WEBUNTIS_SCHOOL", "label": "School", "type": "string", "required": true },
+        { "key": "WEBUNTIS_USERNAME", "label": "User", "type": "string", "required": true },
+        { "key": "WEBUNTIS_SECRET", "label": "Key (from Untis Mobile sharing)", "type": "secret", "security": true },
+        { "key": "WEBUNTIS_LOG_LEVEL", "label": "Log level", "type": "enum", "options": ["info", "debug"] }
+      ]
+    }
+  ],
+  "actions": [
+    { "id": "check-login", "label": "Test WebUntis login", "category": "status", "command": ["~/bin/amcp-tool", "untis", "check-login"], "timeout": 60 },
+    { "id": "today", "label": "Show today's timetable", "category": "status", "command": ["~/bin/amcp-tool", "untis", "today"], "timeout": 60 },
+    { "id": "logout", "label": "Sign everyone out", "help": "Claude needs the password again.", "category": "security", "command": ["~/bin/amcp-tool", "logout", "untis-mcp"], "confirm": true }
+  ]
+}
