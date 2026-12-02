@@ -73,10 +73,14 @@ rm -f "$_c"
 # which code? asked before the install (not for updates)
 if [[ " $* " != *" --update "* ]] && [ -z "${AMCP_NONINTERACTIVE:-}" ]; then
 	load_lib
-	step "Which version?"
-	say "  ${B}1${N}  Tested version (recommended) – fast, known to work, maybe not the newest"
-	say "  ${B}2${N}  Newest code from the original project – built on your phone, takes a few minutes,"
-	say "     might not work if the original changed a lot"
+	step "Which version of the WebUntis part?"
+	say "Untis MCP talks to WebUntis with webuntis-cli, a project by someone else."
+	say "Pick which version of ${B}that part${N} you want (the rest of the setup is the same):"
+	say ""
+	say "  ${B}1${N}  Tested version (recommended) – the webuntis-cli version this was tested with."
+	say "     Fast, known to work, but may miss newer changes."
+	say "  ${B}2${N}  Newest webuntis-cli – downloaded and built on your phone (a few minutes)."
+	say "     Might not work if webuntis-cli changed a lot. If it fails, you get version 1."
 	ask UNTIS_CHOICE "1 or 2" "1"
 	export UNTIS_CHOICE
 fi

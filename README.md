@@ -41,10 +41,10 @@ Open Termux and run:
 curl -fsSL https://raw.githubusercontent.com/Alexius2408/untis-mcp/main/install.sh | bash
 ```
 
-The installer asks which version you want:
+The part that talks to WebUntis is [webuntis-cli](https://github.com/heiko-schabert/webuntis-cli), a project by someone else. The installer asks which version of **that part** you want. Everything else (login page, Tailscale, settings app) is the same either way.
 
-1. **Tested version** (recommended): fast and known to work, but maybe not the newest.
-2. **Newest code from the original project**: built on your phone, takes a few minutes and might not work if the original changed a lot. If it fails, you keep version 1.
+1. **Tested version** (recommended): the webuntis-cli version this repo was tested with. Fast to install and known to work, but it may miss newer changes of webuntis-cli.
+2. **Newest webuntis-cli**: downloads the newest code of webuntis-cli and builds it on your phone. Takes a few minutes, and it might not work if webuntis-cli changed a lot since this repo was made. If it fails, you get the tested version instead.
 
 Then it guides you through the rest. It also installs the [settings app](https://github.com/Alexius2408/mcp-settings) if you don't have it yet.
 
