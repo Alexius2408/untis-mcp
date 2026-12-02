@@ -62,6 +62,10 @@ The key stays on your phone.
 2. **A login page** in front of it only lets Claude in with your password.
 3. **Tailscale Funnel** gives it an https address so Claude can reach it.
 
+## Made with Claude Code
+
+I built this together with [Claude Code](https://claude.com/claude-code). I had the idea, decided how it should work and tested everything on my own phone, but a big part of the code was written by Claude.
+
 ## Disclaimer
 
 Untis MCP is an independent project and is **not affiliated with or endorsed by Untis GmbH or Anthropic**. Untis and WebUntis are trademarks of Untis GmbH.
