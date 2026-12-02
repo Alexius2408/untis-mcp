@@ -15,6 +15,8 @@
 
 A Claude connector for WebUntis that runs on your Android phone.
 
+<sub>Built with the help of [Claude Code](https://claude.com/claude-code).</sub>
+
 </div>
 
 ---
@@ -61,10 +63,6 @@ The key stays on your phone.
 1. **untis-mcp** runs in Termux and talks to your school's WebUntis.
 2. **A login page** in front of it only lets Claude in with your password.
 3. **Tailscale Funnel** gives it an https address so Claude can reach it.
-
-## Made with Claude Code
-
-I built this together with [Claude Code](https://claude.com/claude-code). I had the idea, decided how it should work and tested everything on my own phone, but a big part of the code was written by Claude.
 
 ## Disclaimer
 
