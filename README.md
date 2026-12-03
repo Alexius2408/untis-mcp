@@ -50,6 +50,16 @@ The part that talks to WebUntis is [webuntis-cli](https://github.com/heiko-schab
 
 Then it guides you through the rest. It also installs the [settings app](https://github.com/Alexius2408/mcp-settings) if you don't have it yet.
 
+## Uninstall
+
+Open Termux and run:
+
+```
+curl -fsSL https://raw.githubusercontent.com/Alexius2408/untis-mcp/main/uninstall.sh | bash
+```
+
+It removes Untis MCP step by step, the same way it was installed: services, programs, settings, logins and logs. At the end it shows you how to remove the connector in Claude and the machine in Tailscale.
+
 ## Your login
 
 Untis MCP logs in like the Untis Mobile app. You need the **key** from your WebUntis profile (Profile → Sharing / Freigaben → Untis Mobile). Your password is not needed, and 2FA keeps working.
