@@ -66,7 +66,7 @@ Untis MCP logs in like the Untis Mobile app. You need the **key** from your WebU
 
 The key stays on your phone.
 
-> **Adding it in Claude:** leave everything else (advanced settings, OAuth client ID/secret, headers) empty, just as it is. If it doesn't connect, tap **Connect** again – a new address often needs a moment, so 5 to 10 tries are normal. If it still doesn't work after that, something is broken: check the connector's **Logs** tab in the settings app.
+> **Adding it in Claude:** leave everything else (advanced settings, OAuth client ID/secret, headers) empty, just as it is. After the password, tap **Authorize**. If it doesn't connect, tap **Connect** again – a new address often needs a moment, so 5 to 10 tries are normal. If it still doesn't work after that, something is broken: check the connector's **Logs** tab in the settings app.
 
 ## How it works
 
